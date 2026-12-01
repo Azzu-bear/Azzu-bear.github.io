@@ -31,6 +31,13 @@ brightness so the slice reads as more to see, not as disabled. Nine of the ten t
 drawings of the actual mechanism and the other is a photograph of the Sluggers
 chassis.
 
+Under the hero buttons, a four column facts strip (studied, research, status,
+based in) gives the essentials at a glance. The footer is an index of the
+whole page: every project (built from the shelf, and each one pages the shelf
+to that card), the sections, and contact links with a copy email button.
+It ends in the domain set in very large faint type, sized to the window by
+script, which lights up under the cursor.
+
 Below the projects, a black Silicon band borrows from GPU launch pages: one
 green accent, a floor grid, a block diagram of the matrix inversion ASIC that
 tilts flat as it scrolls in with signals running its traces, and a spec strip
