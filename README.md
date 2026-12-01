@@ -28,8 +28,10 @@ showing, edge arrows, and a home-screen style row of page dots in a frosted
 pill (tap a dot, drag across the pill, or use the arrow keys) above a
 "1–3 of 10" counter. Every card stays at full
 brightness so the slice reads as more to see, not as disabled. Nine of the ten tiles are inline SVG
-drawings of the actual mechanism and the other is a photograph of the Sluggers
-chassis.
+drawings of the actual mechanism one is a photograph of the Sluggers
+chassis, and the VGA game's tile is a clip of the real game: its Verilog run
+cycle by cycle in Verilator, with the frames taken from the vgaRed, vgaGreen
+and vgaBlue outputs (assets/proj-vga.webp, with a still for reduced motion).
 
 Under the hero buttons, a four column facts strip (studied, research, status,
 based in) gives the essentials at a glance. The footer is an index of the

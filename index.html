@@ -1053,6 +1053,10 @@ footer.foot {
   0%, 100% { box-shadow: 0 0 0 0 transparent; }
   25% { box-shadow: 0 0 0 3px var(--accent); }
 }
+
+/* the VGA card plays real frames from the RTL, simulated, on the game's own black */
+.tile-vga { background: #000; }
+.tile-vga img { object-fit: contain; }
 </style>
 </head>
 <body>
@@ -1271,11 +1275,11 @@ footer.foot {
     </div>
 
     <div class="card">
-      <div class="tile"><svg viewBox="0 0 290 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="30" y="18" width="230" height="114" fill="none" stroke="#636366"/><line x1="107" y1="18" x2="107" y2="132" stroke="#636366" stroke-dasharray="4 5"/><line x1="184" y1="18" x2="184" y2="132" stroke="#636366" stroke-dasharray="4 5"/><rect x="46" y="38" width="44" height="13" fill="#0a84ff" opacity=".85"/><rect x="200" y="56" width="44" height="13" fill="#0a84ff" opacity=".85"/><rect x="123" y="26" width="44" height="13" fill="#0a84ff" opacity=".5"/><rect x="128" y="106" width="30" height="18" fill="#30d158"/><line x1="30" y1="90" x2="260" y2="90" stroke="#30d158" stroke-width="1.5" opacity=".7"/><text x="256" y="103" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="8" fill="#30d158">BEAM</text></svg><span class="badge">VGA</span></div>
+      <div class="tile tile-vga"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/proj-vga-still.webp" type="image/webp"><img src="assets/proj-vga.webp" alt="The game running: three tracks with blue trains scrolling down, the yellow slug hovering over a train and changing colour, then sliding to the left lane, with the green energy bar draining and refilling." width="640" height="480" loading="lazy" decoding="async"></picture><span class="badge">VGA</span></div>
       <div class="card-body">
         <h3>FPGA VGA Arcade Game</h3>
         <span class="stack">Verilog &middot; Vivado &middot; Basys3</span>
-        <p>A three lane endless runner drawn live to a VGA monitor. No framebuffer: every object answers "is this pixel inside me?" combinationally from the beam position.</p>
+        <p>A three lane endless runner drawn live to a VGA monitor. No framebuffer: every object answers "is this pixel inside me?" combinationally from the beam position. The clip is the real Verilog, run cycle by cycle in Verilator.</p>
         <div class="card-foot"><span>No framebuffer</span></div>
       </div>
     </div>
