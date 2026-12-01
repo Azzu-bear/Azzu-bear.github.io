@@ -710,9 +710,41 @@ header { position: relative; isolation: isolate; }
 .arrow:disabled { opacity: 0; pointer-events: none; }
 html:not(.js) .arrow { display: none; }
 
+/* home-screen page dots: a frosted pill you can tap, drag across, or arrow through */
+.pager { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px; }
+.dots {
+  --dot: 7px; --gap: 10px;
+  position: relative; display: inline-flex; gap: var(--gap);
+  padding: 9px 13px; border-radius: 980px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+          backdrop-filter: saturate(180%) blur(20px);
+  cursor: pointer; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .3s var(--ease), background .3s var(--ease);
+}
+.dots[hidden] { display: none; }
+.dots i {
+  width: var(--dot); height: var(--dot); border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 26%, transparent);
+  transition: background .2s var(--ease);
+}
+.dots i:hover { background: color-mix(in srgb, var(--ink) 45%, transparent); }
+/* the bright dot stretches toward the next page as the shelf moves, then lets go */
+.dots .thumb {
+  position: absolute; top: 9px; left: 13px;
+  height: var(--dot); width: calc(var(--dot) + var(--w, 0px));
+  border-radius: 980px; background: var(--ink);
+  transform: translateX(var(--x, 0px));
+  pointer-events: none;
+}
+.dots:hover, .dots.scrub { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.dots.scrub { transform: scale(1.18); }
+.dots:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+html:not(.js) .dots { display: none; }
 .count {
-  text-align: center; margin: 2px 0 0;
-  font-size: 13.5px; font-weight: 500; color: var(--dim);
+  margin: 0; font-size: 12.5px; font-weight: 500; color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
 
@@ -826,6 +858,129 @@ html:not(.js) .arrow { display: none; }
   .wd, .scell .items span { animation: none !important; }
   .aurora i { transition: none; }
 }
+
+/* ============================================================
+   Silicon: a black band with one green accent, like a GPU launch page
+   ============================================================ */
+.silicon { --nv: #76b900; }
+.si-band {
+  position: relative; overflow: hidden;
+  background: #000; color: #f5f5f7;
+  padding: 110px 0 96px;
+}
+/* a faint green floor grid, fading out toward the edges */
+.si-band::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(rgba(118,185,0,.09) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(118,185,0,.09) 1px, transparent 1px) 0 0 / 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000 20%, transparent 75%);
+          mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000 20%, transparent 75%);
+}
+.si-band::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--nv), transparent);
+  opacity: .7;
+}
+.si-band .wrap { position: relative; }
+.si-band .shead .eyebrow { color: var(--nv); }
+.si-band .shead p { color: #a1a1a6; }
+
+.die-wrap {
+  position: relative; max-width: 500px; margin: 0 auto;
+  perspective: 1400px;
+}
+/* green light spilling out from under the package */
+.die-wrap::before {
+  content: ""; position: absolute; inset: 12% 8% 4%; z-index: 0;
+  background: radial-gradient(closest-side, rgba(118,185,0,.42), transparent);
+  filter: blur(40px);
+}
+.die { position: relative; z-index: 1; border-radius: 26px; overflow: hidden; }
+.die svg { display: block; width: 100%; height: auto; }
+/* a sweep of light across the die every few seconds */
+.die::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.10) 50%, transparent 62%);
+  background-size: 250% 100%; background-position: 120% 0;
+}
+.silicon.on .die::after { animation: sweep 5.5s var(--ease) 1.2s infinite; }
+@keyframes sweep { 0% { background-position: 120% 0; } 45%, 100% { background-position: -30% 0; } }
+
+.die .rows { opacity: .07; }
+.die .blk rect { fill: #0f1709; stroke: #4c7a12; stroke-width: 1.2; }
+.die .bn { font: 600 13px var(--mono); fill: #f5f5f7; text-anchor: middle; dominant-baseline: middle; }
+.die .bs { font: 400 9.5px var(--mono); fill: #8fc13a; text-anchor: middle; dominant-baseline: middle; letter-spacing: .02em; }
+.die .tag { font: 500 9px var(--mono); fill: #4c7a12; letter-spacing: .12em; }
+.die .flow path { stroke-dasharray: 10 70; stroke-dashoffset: 80; opacity: 0; }
+.silicon.on .die .flow path {
+  opacity: 1;
+  animation: flow 2.4s linear infinite;
+  animation-delay: calc(var(--t) * -.3s);
+  filter: drop-shadow(0 0 3px rgba(118,185,0,.9));
+}
+@keyframes flow { to { stroke-dashoffset: 0; } }
+.silicon.on .die .pad { animation: pad 2.4s ease-in-out infinite; animation-delay: calc(var(--p) * .12s); }
+@keyframes pad { 0%, 100% { fill: #2a2a2a; } 50% { fill: #76b900; } }
+
+.die-cap {
+  text-align: center; margin: 18px 0 0;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase; color: #6e6e73;
+}
+
+/* the spec strip: big figures, small labels, one corner clipped */
+.specs {
+  list-style: none; padding: 0; margin: 56px auto 0; max-width: 960px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
+}
+.specs li {
+  padding: 20px 18px 18px;
+  background: linear-gradient(180deg, #121212 0%, #0a0a0a 100%);
+  border-top: 2px solid var(--nv);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.specs b {
+  font-size: 38px; font-weight: 700; letter-spacing: -.03em; line-height: 1;
+  color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.specs small { font-size: 15px; font-weight: 600; color: var(--nv); margin-left: 4px; letter-spacing: 0; }
+.specs li > span {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em;
+  text-transform: uppercase; color: #8e8e93;
+}
+.si-more { text-align: center; margin: 40px 0 0; }
+.si-more a { color: var(--nv); font-size: 17px; font-weight: 500; }
+.si-more a:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .specs li:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .si-band { padding: 80px 0 72px; }
+  .specs b { font-size: 32px; }
+}
+
+/* the chip lands flat as it scrolls into view */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .die {
+      animation: die-land linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 42%;
+    }
+  }
+}
+@keyframes die-land {
+  from { transform: rotateX(50deg) rotateZ(-24deg) scale(.82); }
+  to   { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .silicon.on .die .flow path { animation: none; stroke-dasharray: none; }
+  .silicon.on .die .pad, .silicon.on .die::after { animation: none; }
+}
 </style>
 </head>
 <body>
@@ -839,6 +994,7 @@ html:not(.js) .arrow { display: none; }
     <ul>
       <li class="opt"><a href="#work">Work</a></li>
       <li><a href="#projects">Projects</a></li>
+      <li class="opt"><a href="#silicon">Silicon</a></li>
       <li class="opt"><a href="#approach">Approach</a></li>
       <li class="opt"><a href="#stack">Stack</a></li>
       <li><a href="#resume">Resume</a></li>
@@ -1112,8 +1268,37 @@ html:not(.js) .arrow { display: none; }
     <button class="arrow next" id="next" type="button" aria-label="Next projects">&rsaquo;</button>
   </div>
 
-  <div class="wrap">
-    <p class="count" id="count" aria-live="polite">9 projects</p>
+  <div class="pager">
+    <div class="dots" id="dots" role="slider" tabindex="0" aria-label="Project pages"
+         aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"><span class="thumb" aria-hidden="true"></span></div>
+    <p class="count" id="count" aria-live="polite">10 projects</p>
+  </div>
+</section>
+
+<section id="silicon" class="silicon">
+  <div class="si-band">
+    <div class="wrap">
+      <div class="shead wide reveal">
+        <p class="eyebrow">Silicon</p>
+        <h2>Down to the die.</h2>
+        <p>A 2x2 linear system solver, written in Verilog, verified with cocotb, hardened with OpenLane, and taped out on SKY130 through TinyTapeout.</p>
+      </div>
+
+      <div class="die-wrap reveal">
+        <div class="die"><svg viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block diagram of the matrix inversion chip: a 12 state FSM on a 50 MHz clock drives one shared multiplier between the A and b registers and writes the result x through a Q4.4 fixed point datapath."><defs><linearGradient id="dieg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a280e"/><stop offset=".5" stop-color="#0b1107"/><stop offset="1" stop-color="#15200b"/></linearGradient></defs><rect x="8" y="8" width="504" height="504" rx="26" fill="#070707" stroke="#262626" stroke-width="1.5"/><g class="pads" fill="#2a2a2a"><rect style="--p:0" x="72" y="32" width="16" height="16" rx="2"/><rect style="--p:0" x="72" y="472" width="16" height="16" rx="2"/><rect style="--p:0" x="32" y="72" width="16" height="16" rx="2"/><rect style="--p:0" x="472" y="72" width="16" height="16" rx="2"/><rect style="--p:1" x="112" y="32" width="16" height="16" rx="2"/><rect style="--p:1" x="112" y="472" width="16" height="16" rx="2"/><rect style="--p:1" x="32" y="112" width="16" height="16" rx="2"/><rect style="--p:1" x="472" y="112" width="16" height="16" rx="2"/><rect class="pad" style="--p:2" x="152" y="32" width="16" height="16" rx="2"/><rect class="pad" style="--p:2" x="152" y="472" width="16" height="16" rx="2"/><rect class="pad" style="--p:2" x="32" y="152" width="16" height="16" rx="2"/><rect class="pad" style="--p:2" x="472" y="152" width="16" height="16" rx="2"/><rect class="pad" style="--p:3" x="192" y="32" width="16" height="16" rx="2"/><rect class="pad" style="--p:3" x="192" y="472" width="16" height="16" rx="2"/><rect class="pad" style="--p:3" x="32" y="192" width="16" height="16" rx="2"/><rect class="pad" style="--p:3" x="472" y="192" width="16" height="16" rx="2"/><rect style="--p:4" x="232" y="32" width="16" height="16" rx="2"/><rect style="--p:4" x="232" y="472" width="16" height="16" rx="2"/><rect style="--p:4" x="32" y="232" width="16" height="16" rx="2"/><rect style="--p:4" x="472" y="232" width="16" height="16" rx="2"/><rect style="--p:5" x="272" y="32" width="16" height="16" rx="2"/><rect style="--p:5" x="272" y="472" width="16" height="16" rx="2"/><rect style="--p:5" x="32" y="272" width="16" height="16" rx="2"/><rect style="--p:5" x="472" y="272" width="16" height="16" rx="2"/><rect class="pad" style="--p:6" x="312" y="32" width="16" height="16" rx="2"/><rect class="pad" style="--p:6" x="312" y="472" width="16" height="16" rx="2"/><rect class="pad" style="--p:6" x="32" y="312" width="16" height="16" rx="2"/><rect class="pad" style="--p:6" x="472" y="312" width="16" height="16" rx="2"/><rect class="pad" style="--p:7" x="352" y="32" width="16" height="16" rx="2"/><rect class="pad" style="--p:7" x="352" y="472" width="16" height="16" rx="2"/><rect class="pad" style="--p:7" x="32" y="352" width="16" height="16" rx="2"/><rect class="pad" style="--p:7" x="472" y="352" width="16" height="16" rx="2"/><rect style="--p:8" x="392" y="32" width="16" height="16" rx="2"/><rect style="--p:8" x="392" y="472" width="16" height="16" rx="2"/><rect style="--p:8" x="32" y="392" width="16" height="16" rx="2"/><rect style="--p:8" x="472" y="392" width="16" height="16" rx="2"/><rect style="--p:9" x="432" y="32" width="16" height="16" rx="2"/><rect style="--p:9" x="432" y="472" width="16" height="16" rx="2"/><rect style="--p:9" x="32" y="432" width="16" height="16" rx="2"/><rect style="--p:9" x="472" y="432" width="16" height="16" rx="2"/></g><rect x="64" y="64" width="392" height="392" rx="6" fill="url(#dieg)" stroke="#3d5f10" stroke-width="1.5"/><g class="rows" stroke="#76b900"><line x1="76" y1="80" x2="444" y2="80"/><line x1="76" y1="90" x2="444" y2="90"/><line x1="76" y1="100" x2="444" y2="100"/><line x1="76" y1="110" x2="444" y2="110"/><line x1="76" y1="120" x2="444" y2="120"/><line x1="76" y1="130" x2="444" y2="130"/><line x1="76" y1="140" x2="444" y2="140"/><line x1="76" y1="150" x2="444" y2="150"/><line x1="76" y1="160" x2="444" y2="160"/><line x1="76" y1="170" x2="444" y2="170"/><line x1="76" y1="180" x2="444" y2="180"/><line x1="76" y1="190" x2="444" y2="190"/><line x1="76" y1="200" x2="444" y2="200"/><line x1="76" y1="210" x2="444" y2="210"/><line x1="76" y1="220" x2="444" y2="220"/><line x1="76" y1="230" x2="444" y2="230"/><line x1="76" y1="240" x2="444" y2="240"/><line x1="76" y1="250" x2="444" y2="250"/><line x1="76" y1="260" x2="444" y2="260"/><line x1="76" y1="270" x2="444" y2="270"/><line x1="76" y1="280" x2="444" y2="280"/><line x1="76" y1="290" x2="444" y2="290"/><line x1="76" y1="300" x2="444" y2="300"/><line x1="76" y1="310" x2="444" y2="310"/><line x1="76" y1="320" x2="444" y2="320"/><line x1="76" y1="330" x2="444" y2="330"/><line x1="76" y1="340" x2="444" y2="340"/><line x1="76" y1="350" x2="444" y2="350"/><line x1="76" y1="360" x2="444" y2="360"/><line x1="76" y1="370" x2="444" y2="370"/><line x1="76" y1="380" x2="444" y2="380"/><line x1="76" y1="390" x2="444" y2="390"/><line x1="76" y1="400" x2="444" y2="400"/><line x1="76" y1="410" x2="444" y2="410"/><line x1="76" y1="420" x2="444" y2="420"/><line x1="76" y1="430" x2="444" y2="430"/><line x1="76" y1="440" x2="444" y2="440"/></g><g class="wires" fill="none" stroke="#2c4410" stroke-width="2"><path d="M178 176 V186 H260 V196"/><path d="M280 114 H260"/><path d="M176 266 H196"/><path d="M324 228 H344"/><path d="M324 304 H344"/><path d="M260 336 V356"/><path d="M384 176 V196"/><path d="M384 336 V356"/></g><g class="flow" fill="none" stroke="#76b900" stroke-width="2.4" stroke-linecap="round"><path style="--t:0" d="M178 176 V186 H260 V196"/><path style="--t:1" d="M280 114 H260"/><path style="--t:2" d="M176 266 H196"/><path style="--t:3" d="M324 228 H344"/><path style="--t:4" d="M324 304 H344"/><path style="--t:5" d="M260 336 V356"/><path style="--t:6" d="M384 176 V196"/><path style="--t:7" d="M384 336 V356"/></g><g class="blk"><rect x="96" y="96" width="164" height="80" rx="4"/><text class="bn" x="178" y="132" style="font-size:13px">FSM</text><text class="bs" x="178" y="149">12 states</text></g><g class="blk"><rect x="280" y="96" width="144" height="36" rx="4"/><text class="bn" x="352" y="114">CLK <tspan class="bs">50 MHz</tspan></text></g><g class="blk"><rect x="280" y="140" width="144" height="36" rx="4"/><text class="bn" x="352" y="158">I/O <tspan class="bs">ui &#183; uo</tspan></text></g><g class="blk"><rect x="96" y="196" width="80" height="140" rx="4"/><text class="bn" x="136" y="262" style="font-size:13px">A</text><text class="bs" x="136" y="279">2&#215;2</text></g><g class="blk"><rect x="196" y="196" width="128" height="140" rx="4"/><text class="bn" x="260" y="260" style="font-size:24px">MUL</text><text class="bs" x="260" y="284">&#215;1, shared</text></g><g class="blk"><rect x="344" y="196" width="80" height="64" rx="4"/><text class="bn" x="384" y="224" style="font-size:13px">b</text><text class="bs" x="384" y="241">input</text></g><g class="blk"><rect x="344" y="272" width="80" height="64" rx="4"/><text class="bn" x="384" y="300" style="font-size:13px">x</text><text class="bs" x="384" y="317">result</text></g><g class="blk"><rect x="96" y="356" width="328" height="68" rx="4"/><text class="bn" x="260" y="386" style="font-size:13px">Q4.4 datapath</text><text class="bs" x="260" y="403">8 bit fixed point</text></g><text class="tag" x="444" y="446" text-anchor="end">SKY130 &#183; TINYTAPEOUT</text></svg></div>
+      </div>
+      <p class="die-cap">The blocks, drawn as a floorplan. Not the real layout.</p>
+
+      <ul class="specs reveal">
+        <li><b><span data-to="130">130</span><small>nm</small></b><span>SKY130 process</span></li>
+        <li><b><span data-to="50">50</span><small>MHz</small></b><span>Clock</span></li>
+        <li><b><span data-to="12">12</span></b><span>FSM states</span></li>
+        <li><b>1&#215;1</b><span>TinyTapeout tile</span></li>
+        <li><b>Q4.4</b><span>Fixed point</span></li>
+      </ul>
+
+      <p class="si-more reveal"><a href="https://github.com/Azzu-bear/TinyTapeout_sky_MatrixInversion">See the source <span class="chev">&rsaquo;</span></a></p>
+    </div>
   </div>
 </section>
 
@@ -1362,19 +1547,6 @@ html:not(.js) .arrow { display: none; }
   }
   function maxLeft() { return rail.scrollWidth - rail.clientWidth; }
 
-  /* how many distinct resting positions the rail has at this width */
-  function stops() {
-    var s = step(), m = maxLeft();
-    if (s <= 0 || m <= 1) return 1;
-    return Math.ceil((m - 1) / s) + 1;
-  }
-
-  function index() {
-    var n = stops();
-    if (rail.scrollLeft >= maxLeft() - 2) return n - 1;
-    return Math.max(0, Math.min(Math.round(rail.scrollLeft / step()), n - 1));
-  }
-
   /* first and last card that are wholly on screen */
   function visible() {
     var first = -1, last = -1, w = rail.clientWidth;
@@ -1389,32 +1561,112 @@ html:not(.js) .arrow { display: none; }
     return { first: first, last: last };
   }
 
-  function sync() {
-    var v = visible(), n = cards.length;
-    count.textContent = (v.first === v.last
-      ? (v.first + 1)
-      : (v.first + 1) + "\u2013" + (v.last + 1)) + " of " + n;
-    prev.disabled = rail.scrollLeft <= 2;
-    next.disabled = rail.scrollLeft >= maxLeft() - 2;
+  /* ---------- pages, the way a home screen counts them ---------- */
+  var dots = document.getElementById("dots");
+  var thumb = dots.querySelector(".thumb");
+  var pos = [0];          /* scrollLeft of each page */
+  var pitch = 17;         /* dot width + gap, read from the dots once drawn */
+  var shown = -1;
+
+  function layout() {
+    var w = rail.clientWidth, per = 0;
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].offsetLeft + cards[i].offsetWidth <= w + 2) per++;
+    }
+    per = Math.max(1, per);
+    var n = Math.ceil(cards.length / per), m = maxLeft();
+    pos = [];
+    for (var p = 0; p < n; p++) pos.push(Math.min(p * per * step(), m));
+    if (pos.length > 1 && pos[pos.length - 1] - pos[pos.length - 2] < 2) pos.pop();
+
+    if (dots.querySelectorAll("i").length !== pos.length) {
+      Array.prototype.forEach.call(dots.querySelectorAll("i"), function (d) { d.remove(); });
+      for (var k = 0; k < pos.length; k++) dots.insertBefore(document.createElement("i"), thumb);
+    }
+    var ds = dots.querySelectorAll("i");
+    if (ds.length > 1) pitch = ds[1].offsetLeft - ds[0].offsetLeft;
+    dots.hidden = pos.length < 2;
+    dots.setAttribute("aria-valuemax", pos.length);
+    shown = -1;
   }
 
-  /* arrows move a page at a time */
+  /* fractional page, so the indicator moves with the finger, not after it */
+  function page() {
+    var s = rail.scrollLeft, n = pos.length;
+    if (n < 2 || s <= pos[0]) return 0;
+    if (s >= pos[n - 1] - 1) return n - 1;
+    for (var p = 0; p < n - 1; p++) {
+      if (s < pos[p + 1]) return p + (s - pos[p]) / (pos[p + 1] - pos[p]);
+    }
+    return n - 1;
+  }
+
+  function sync() {
+    var v = visible(), n = cards.length;
+    var label = (v.first === v.last ? (v.first + 1) : (v.first + 1) + "\u2013" + (v.last + 1)) + " of " + n;
+    count.textContent = label;
+    prev.disabled = rail.scrollLeft <= 2;
+    next.disabled = rail.scrollLeft >= maxLeft() - 2;
+
+    var P = page(), i0 = Math.floor(P), f = P - i0;
+    /* leading edge runs ahead in the first half, trailing edge catches up in the second */
+    var lead = Math.min(1, f * 2), trail = Math.max(0, f * 2 - 1);
+    thumb.style.setProperty("--x", ((i0 + trail) * pitch) + "px");
+    thumb.style.setProperty("--w", ((lead - trail) * pitch) + "px");
+
+    var now = Math.round(P);
+    if (now !== shown) {
+      shown = now;
+      dots.setAttribute("aria-valuenow", now + 1);
+    }
+    dots.setAttribute("aria-valuetext", "Page " + (now + 1) + " of " + pos.length + ", projects " + label);
+  }
+
+  function goPage(p) {
+    want = Math.max(0, Math.min(p, pos.length - 1));
+    rail.scrollTo({ left: pos[want], behavior: reduced ? "auto" : "smooth" });
+  }
+
+  /* arrows and keys move a page at a time */
   function go(dir) {
-    var n = stops(), v = visible();
-    var page = Math.max(1, v.last - v.first + 1);
-    var from = want === null ? index() : want;
-    want = Math.max(0, Math.min(from + dir * page, n - 1));
-    var left = want === n - 1 ? maxLeft() : want * step();
-    rail.scrollTo({ left: left, behavior: reduced ? "auto" : "smooth" });
+    var from = want !== null ? want : (dir > 0 ? Math.floor(page() + 0.02) : Math.ceil(page() - 0.02));
+    goPage(from + dir);
   }
 
   prev.addEventListener("click", function () { go(-1); });
   next.addEventListener("click", function () { go(1); });
 
-  rail.addEventListener("keydown", function (e) {
+  function keys(e) {
     if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
     if (e.key === "ArrowLeft")  { e.preventDefault(); go(-1); }
+    if (e.target === dots && e.key === "Home") { e.preventDefault(); goPage(0); }
+    if (e.target === dots && e.key === "End")  { e.preventDefault(); goPage(pos.length - 1); }
+  }
+  rail.addEventListener("keydown", keys);
+  dots.addEventListener("keydown", keys);
+
+  /* tap a dot, or press and slide across the pill to scrub */
+  function dotAt(x) {
+    var first = dots.querySelector("i");
+    if (!first) return 0;
+    var r = first.getBoundingClientRect(), scale = r.width / first.offsetWidth || 1;
+    return Math.max(0, Math.min(Math.round((x - (r.left + r.width / 2)) / (pitch * scale)), pos.length - 1));
+  }
+  var scrubbing = false;
+  dots.addEventListener("pointerdown", function (e) {
+    scrubbing = true;
+    dots.classList.add("scrub");
+    try { dots.setPointerCapture(e.pointerId); } catch (err) {}
+    goPage(dotAt(e.clientX));
   });
+  dots.addEventListener("pointermove", function (e) {
+    if (!scrubbing) return;
+    var p = dotAt(e.clientX);
+    if (p !== want) goPage(p);
+  });
+  function stop() { scrubbing = false; dots.classList.remove("scrub"); }
+  dots.addEventListener("pointerup", stop);
+  dots.addEventListener("pointercancel", stop);
 
   rail.addEventListener("scroll", function () {
     sync();
@@ -1422,7 +1674,8 @@ html:not(.js) .arrow { display: none; }
     settle = setTimeout(function () { want = null; sync(); }, 140);
   }, { passive: true });
 
-  window.addEventListener("resize", sync);
+  window.addEventListener("resize", function () { layout(); sync(); });
+  layout();
   sync();
 })();
 
@@ -1496,6 +1749,38 @@ html:not(.js) .arrow { display: none; }
       aurora.style.setProperty("--py", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
     });
   }
+})();
+
+/* ---------- silicon band ---------- */
+(function () {
+  "use strict";
+  var si = document.getElementById("silicon");
+  if (!si) return;
+  if (!("IntersectionObserver" in window)) { si.classList.add("on"); return; }
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* traces and pads only run while the band is on screen */
+  new IntersectionObserver(function (es) {
+    es.forEach(function (e) { si.classList.toggle("on", e.isIntersecting); });
+  }, { threshold: 0.15 }).observe(si);
+
+  /* spec figures count up once */
+  if (reduced) return;
+  var nums = si.querySelectorAll("[data-to]");
+  Array.prototype.forEach.call(nums, function (n) { n.textContent = "0"; });
+  var io = new IntersectionObserver(function (es) {
+    if (!es.some(function (e) { return e.isIntersecting; })) return;
+    io.disconnect();
+    var t0 = performance.now();
+    (function tick(now) {
+      var k = Math.min(1, (now - t0) / 1100), ease = 1 - Math.pow(1 - k, 3);
+      Array.prototype.forEach.call(nums, function (n) {
+        n.textContent = Math.round(+n.getAttribute("data-to") * ease);
+      });
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }, { threshold: 0.6 });
+  io.observe(si.querySelector(".specs"));
 })();
 </script>
 

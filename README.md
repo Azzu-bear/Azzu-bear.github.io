@@ -24,10 +24,17 @@ It follows the system light or dark setting.
 Figures sit on dark tiles in both themes, the way product shots do. The hero
 tile is the ENTS data path with a packet travelling the hops. Projects are a
 single shelf that pages sideways, three across with a slice of the next card
-showing, edge arrows, and a "1–3 of 10" counter. Every card stays at full
+showing, edge arrows, and a home-screen style row of page dots in a frosted
+pill (tap a dot, drag across the pill, or use the arrow keys) above a
+"1–3 of 10" counter. Every card stays at full
 brightness so the slice reads as more to see, not as disabled. Nine of the ten tiles are inline SVG
 drawings of the actual mechanism and the other is a photograph of the Sluggers
 chassis.
+
+Below the projects, a black Silicon band borrows from GPU launch pages: one
+green accent, a floor grid, a block diagram of the matrix inversion ASIC that
+tilts flat as it scrolls in with signals running its traces, and a spec strip
+whose figures come from the project itself.
 
 ## Motion
 
